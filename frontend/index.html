@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0EA5A4" />
+  <meta name="description" content="API Learning Lab — notes, quizzes, and AI explanations for learning Python and APIs." />
+  <title>API Learning Lab</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <img src="/icons/icon-192.png" alt="" width="40" height="40" class="brand-icon" />
+      <div>
+        <h1>API Learning Lab</h1>
+        <p class="tagline">Notes · Quiz · AI tutor (when online)</p>
+      </div>
+    </div>
+    <p id="connection-status" class="connection-status" role="status" aria-live="polite">Checking connection…</p>
+  </header>
+
+  <nav class="tab-nav" role="tablist" aria-label="Main sections">
+    <button type="button" role="tab" id="tab-notes" class="tab active" aria-selected="true" aria-controls="view-notes" data-view="notes">Notes</button>
+    <button type="button" role="tab" id="tab-quiz" class="tab" aria-selected="false" aria-controls="view-quiz" data-view="quiz">Quiz</button>
+    <button type="button" role="tab" id="tab-about" class="tab" aria-selected="false" aria-controls="view-about" data-view="about">About</button>
+  </nav>
+
+  <main id="main">
+    <!-- NOTES -->
+    <section id="view-notes" class="view" role="tabpanel" aria-labelledby="tab-notes">
+      <div class="toolbar">
+        <label class="search-label" for="notes-search">
+          <span class="sr-only">Search notes</span>
+          <input id="notes-search" type="search" placeholder="Search title or text…" autocomplete="off" />
+        </label>
+        <label class="filter-label" for="notes-topic-filter">
+          Topic
+          <select id="notes-topic-filter">
+            <option value="">All topics</option>
+          </select>
+        </label>
+        <button type="button" id="btn-new-note" class="btn btn-primary">New note</button>
+      </div>
+
+      <div id="notes-list" class="notes-list" aria-live="polite"></div>
+
+      <div id="note-editor" class="note-editor card hidden" hidden>
+        <h2 id="editor-heading">Edit note</h2>
+        <form id="note-form" novalidate>
+          <input type="hidden" id="note-id" />
+          <div class="field">
+            <label for="note-title">Title</label>
+            <input id="note-title" name="title" required maxlength="120" />
+          </div>
+          <div class="field">
+            <label for="note-topic">Topic</label>
+            <input id="note-topic" name="topic" required maxlength="60" list="topic-suggestions" />
+            <datalist id="topic-suggestions">
+              <option value="Python"></option>
+              <option value="APIs"></option>
+              <option value="JSON"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="note-explanation">Explanation</label>
+            <textarea id="note-explanation" name="explanation" rows="6" required maxlength="8000"></textarea>
+          </div>
+          <div class="field">
+            <label for="note-example">Example (optional)</label>
+            <textarea id="note-example" name="example" rows="4" maxlength="4000" class="code-like"></textarea>
+          </div>
+          <p id="dirty-hint" class="dirty-hint hidden" hidden>You have unsaved changes.</p>
+          <div class="editor-actions">
+            <button type="submit" class="btn btn-primary" id="btn-save-note">Save</button>
+            <button type="button" class="btn btn-secondary" id="btn-cancel-note">Cancel</button>
+            <button type="button" class="btn btn-danger" id="btn-delete-note">Delete</button>
+          </div>
+        </form>
+
+        <div class="ai-panel">
+          <h3>Explain with AI</h3>
+          <p class="hint">Needs the backend and your FreeLLMAPI router. Offline? Notes and quiz still work — AI does not. Your API key stays on the server.</p>
+          <label for="ai-question">Your question</label>
+          <textarea id="ai-question" rows="3" maxlength="2000" placeholder="e.g. What is an API endpoint?"></textarea>
+          <button type="button" class="btn btn-primary" id="btn-ai-explain">Ask AI</button>
+          <button type="button" class="btn btn-secondary" id="btn-ai-from-note" title="Fill the box with a question about this note">Use this note</button>
+          <div id="ai-result" class="ai-result" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="view-quiz" class="view hidden" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <div class="card quiz-intro" id="quiz-intro">
+        <h2>Python &amp; API quiz</h2>
+        <p>Short multiple-choice questions. Each answer includes a short teaching note.</p>
+        <p id="quiz-stats" class="quiz-stats"></p>
+        <button type="button" class="btn btn-primary" id="btn-start-quiz">Start quiz</button>
+      </div>
+
+      <div id="quiz-active" class="card hidden" hidden>
+        <p id="quiz-progress" class="quiz-progress"></p>
+        <h2 id="quiz-question"></h2>
+        <div id="quiz-choices" class="quiz-choices" role="group" aria-labelledby="quiz-question"></div>
+        <div id="quiz-feedback" class="quiz-feedback hidden" hidden></div>
+        <button type="button" class="btn btn-primary hidden" id="btn-next-question" hidden>Next</button>
+      </div>
+
+      <div id="quiz-results" class="card hidden" hidden>
+        <h2>Quiz complete</h2>
+        <p id="quiz-score" class="quiz-score"></p>
+        <button type="button" class="btn btn-primary" id="btn-retry-quiz">Try again</button>
+        <button type="button" class="btn btn-secondary" id="btn-quiz-home">Back to intro</button>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="view-about" class="view hidden" role="tabpanel" aria-labelledby="tab-about" hidden>
+      <article class="card">
+        <h2>About API Learning Lab</h2>
+        <p>A personal Progressive Web App for learning Python and APIs. Built for clear, one-path study: take notes, quiz yourself, and optionally ask an AI tutor when your local backend is running.</p>
+        <p><strong>You do not need to install the PWA</strong> to use the app. Open it in a normal browser tab. The service worker is an enhancement for offline notes/quiz after the first successful load.</p>
+
+        <h3>Works offline (after first load + service worker install)</h3>
+        <ul>
+          <li>Notes — create, view, edit, delete, search, filter (saved in this browser’s localStorage)</li>
+          <li>Quiz — questions, feedback, score, retry (progress saved locally)</li>
+          <li>Cached app shell — HTML, CSS, JS, icons, starter data</li>
+        </ul>
+
+        <h3>Does NOT work offline — AI Explain</h3>
+        <p>AI explanations require <strong>all</strong> of these at the same time:</p>
+        <ol>
+          <li>This app’s local Python backend (uvicorn) running</li>
+          <li>Your FreeLLMAPI router running</li>
+          <li>A valid local key in the server <code>.env</code> as <code>FREELLMAPI_API_KEY</code></li>
+          <li>A working provider/router connection</li>
+        </ol>
+        <p class="hint">If any piece is missing, you get an honest error — never a fake answer. The API key never lives in the browser.</p>
+
+        <h3>Privacy</h3>
+        <p>No accounts. Notes and quiz progress stay in <code>localStorage</code> on this device. Nothing is uploaded except the question you send to <code>/api/explain</code> when you tap Ask AI.</p>
+        <p class="muted">Local-only personal use. Not a cloud product.</p>
+      </article>
+    </section>
+  </main>
+
+  <div id="undo-toast" class="undo-toast hidden" hidden role="status" aria-live="polite">
+    <span id="undo-toast-msg">Note deleted.</span>
+    <button type="button" class="btn btn-secondary" id="btn-undo-delete">Undo</button>
+  </div>
+
+  <div id="confirm-dialog" class="dialog-backdrop hidden" hidden role="presentation">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <h2 id="confirm-title">Confirm</h2>
+      <p id="confirm-message"></p>
+      <div class="editor-actions">
+        <button type="button" class="btn btn-danger" id="confirm-ok">Confirm</button>
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/storage.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/notes.js" defer></script>
+  <script src="/js/quiz.js" defer></script>
+  <script src="/js/app.js" defer></script>
+  <script src="/js/sw-register.js" defer></script>
+</body>
+</html>

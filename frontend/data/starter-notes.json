@@ -1,0 +1,38 @@
+[
+  {
+    "id": "seed-python-variables",
+    "title": "Python variables",
+    "topic": "Python",
+    "explanation": "A variable is a name that points to a value in memory. You create one with =. Python figures out the type from the value (string, number, boolean, and more). Good names describe what the value means, like user_name or score — not x or temp unless the scope is tiny.",
+    "example": "name = \"NJ\"\nage = 30\nis_learning = True\nprint(name, age, is_learning)",
+    "createdAt": "2026-01-01T12:00:00.000Z",
+    "updatedAt": "2026-01-01T12:00:00.000Z"
+  },
+  {
+    "id": "seed-api-fundamentals",
+    "title": "API fundamentals",
+    "topic": "APIs",
+    "explanation": "An API (Application Programming Interface) is a clear contract for how one program asks another for data or actions. On the web, that usually means HTTP: you send a request (GET to read, POST to create/send) to a URL, and get a response with a status code and a body (often JSON). You do not need to know how the other side stores data — only the contract.",
+    "example": "GET /api/health\n→ 200 {\"status\": \"ok\", \"message\": \"...\"}\n\nPOST /api/explain\nBody: {\"question\": \"What is GET?\"}",
+    "createdAt": "2026-01-01T12:05:00.000Z",
+    "updatedAt": "2026-01-01T12:05:00.000Z"
+  },
+  {
+    "id": "seed-json",
+    "title": "JSON basics",
+    "topic": "JSON",
+    "explanation": "JSON (JavaScript Object Notation) is a text format for structured data. Objects use { } with \"key\": value pairs. Arrays use [ ]. Values are strings, numbers, booleans, null, objects, or arrays. APIs love JSON because both humans and machines can read it. In Python you use the json module to load (text → dict/list) and dump (dict/list → text).",
+    "example": "{\n  \"title\": \"JSON basics\",\n  \"topics\": [\"APIs\", \"Python\"],\n  \"ready\": true\n}",
+    "createdAt": "2026-01-01T12:10:00.000Z",
+    "updatedAt": "2026-01-01T12:10:00.000Z"
+  },
+  {
+    "id": "seed-http-status",
+    "title": "HTTP status codes (quick map)",
+    "topic": "APIs",
+    "explanation": "Status codes tell you how the request went. 2xx means success (200 OK is the classic). 4xx means your request had a problem (400 bad input, 401 auth, 404 not found). 5xx means the server had a problem. When debugging, always check the status before trusting the body.",
+    "example": "200 → OK\n400 → Bad request (check your JSON)\n404 → Wrong URL or missing resource\n500/502/503 → Server or upstream issue",
+    "createdAt": "2026-01-01T12:15:00.000Z",
+    "updatedAt": "2026-01-01T12:15:00.000Z"
+  }
+]

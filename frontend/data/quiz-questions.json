@@ -1,0 +1,93 @@
+[
+  {
+    "id": "q1",
+    "topic": "Python",
+    "question": "What does this line do?  score = 10",
+    "choices": [
+      "Compares score to 10",
+      "Creates (or updates) a variable named score with the value 10",
+      "Prints the number 10",
+      "Deletes the variable score"
+    ],
+    "correctIndex": 1,
+    "explanation": "In Python, = assigns a value. So score now refers to the integer 10. Comparison uses ==."
+  },
+  {
+    "id": "q2",
+    "topic": "APIs",
+    "question": "What does an API usually provide between two programs?",
+    "choices": [
+      "A graphical user interface",
+      "A clear contract for requests and responses",
+      "A database you must install locally",
+      "A way to redesign your phone hardware"
+    ],
+    "correctIndex": 1,
+    "explanation": "An API defines how to ask for data or actions and what you get back. You do not need the other program's internal details."
+  },
+  {
+    "id": "q3",
+    "topic": "APIs",
+    "question": "Which HTTP method is typically used to read data without changing it?",
+    "choices": [
+      "POST",
+      "DELETE",
+      "GET",
+      "PUT"
+    ],
+    "correctIndex": 2,
+    "explanation": "GET is the standard 'read' method. POST usually sends data to create or trigger something."
+  },
+  {
+    "id": "q4",
+    "topic": "JSON",
+    "question": "Which of these is valid JSON for a small object?",
+    "choices": [
+      "{ name: NJ, ready: true }",
+      "{ \"name\": \"NJ\", \"ready\": true }",
+      "[ name = \"NJ\" ]",
+      "name=\"NJ\"; ready=true;"
+    ],
+    "correctIndex": 1,
+    "explanation": "JSON keys and strings use double quotes. Unquoted keys or single quotes are not valid JSON."
+  },
+  {
+    "id": "q5",
+    "topic": "APIs",
+    "question": "You call GET /api/health and get status 200. What does that usually mean?",
+    "choices": [
+      "The server refused your API key",
+      "The URL does not exist",
+      "The request succeeded",
+      "You must retry with POST"
+    ],
+    "correctIndex": 2,
+    "explanation": "2xx codes mean success. 200 OK is the most common success response."
+  },
+  {
+    "id": "q6",
+    "topic": "Python",
+    "question": "Which type would Python give to the value \"hello\"?",
+    "choices": [
+      "int",
+      "bool",
+      "str (string)",
+      "list"
+    ],
+    "correctIndex": 2,
+    "explanation": "Text in quotes is a string (str). Numbers without quotes are int or float; True/False are bool."
+  },
+  {
+    "id": "q7",
+    "topic": "APIs",
+    "question": "Why does this app keep the FreeLLMAPI key on the server instead of in the browser?",
+    "choices": [
+      "Browsers cannot make HTTP requests",
+      "So the secret key is not visible to anyone who opens DevTools",
+      "JSON cannot store strings",
+      "Service workers forbid environment variables"
+    ],
+    "correctIndex": 1,
+    "explanation": "Anything in frontend JavaScript can be inspected. The backend reads the key from .env and never sends it to the page."
+  }
+]
