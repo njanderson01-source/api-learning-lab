@@ -19,10 +19,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    freellmapi_base_url: str = "http://localhost:3001/v1"
-    # Exact env name: FREELLMAPI_API_KEY
-    freellmapi_api_key: str = ""
-    freellmapi_model: str = "auto"
+    # Any OpenAI-compatible provider works (OpenRouter default; APInex / local routers OK)
+    llm_base_url: str = "https://openrouter.ai/api/v1"
+    # Exact env name: LLM_API_KEY
+    llm_api_key: str = ""
+    llm_model: str = "openrouter/free"
+    # Optional OpenRouter attribution headers (ignored by other providers)
+    openrouter_http_referer: str = "http://127.0.0.1:8000"
+    openrouter_app_title: str = "API Learning Lab"
     host: str = "127.0.0.1"
     port: int = 8000
     # Short timeout so beginners get a clear error instead of a hanging UI

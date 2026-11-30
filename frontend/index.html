@@ -85,7 +85,7 @@
 
         <div class="ai-panel">
           <h3>Explain with AI</h3>
-          <p class="hint">Needs the backend and your FreeLLMAPI router. Offline? Notes and quiz still work — AI does not. Your API key stays on the server.</p>
+          <p class="hint">Needs the backend, internet, and your OpenRouter key in server <code>.env</code>. Offline? Notes and quiz still work — AI does not. Your API key stays on the server.</p>
           <label for="ai-question">Your question</label>
           <textarea id="ai-question" rows="3" maxlength="2000" placeholder="e.g. What is an API endpoint?"></textarea>
           <button type="button" class="btn btn-primary" id="btn-ai-explain">Ask AI</button>
@@ -138,9 +138,9 @@
         <p>AI explanations require <strong>all</strong> of these at the same time:</p>
         <ol>
           <li>This app’s local Python backend (uvicorn) running</li>
-          <li>Your FreeLLMAPI router running</li>
-          <li>A valid local key in the server <code>.env</code> as <code>FREELLMAPI_API_KEY</code></li>
-          <li>A working provider/router connection</li>
+          <li>Internet access to your LLM provider (default: OpenRouter)</li>
+          <li>A valid key in the server <code>.env</code> as <code>LLM_API_KEY</code></li>
+          <li>A working connection to that provider</li>
         </ol>
         <p class="hint">If any piece is missing, you get an honest error — never a fake answer. The API key never lives in the browser.</p>
 

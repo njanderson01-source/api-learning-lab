@@ -80,7 +80,7 @@
   {
     "id": "q7",
     "topic": "APIs",
-    "question": "Why does this app keep the FreeLLMAPI key on the server instead of in the browser?",
+    "question": "Why does this app keep the LLM API key on the server instead of in the browser?",
     "choices": [
       "Browsers cannot make HTTP requests",
       "So the secret key is not visible to anyone who opens DevTools",

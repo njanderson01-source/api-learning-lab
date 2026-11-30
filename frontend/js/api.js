@@ -1,9 +1,9 @@
 /**
- * Backend client. Browser talks only to this app's FastAPI — never to FreeLLMAPI.
+ * Backend client. Browser talks only to this app's FastAPI — never to OpenRouter.
  */
 (function (global) {
   const OFFLINE_AI_MSG =
-    "AI explanations need the backend and your FreeLLMAPI router. You're offline or the server is unreachable.";
+    "AI explanations need the backend and a configured LLM provider (OpenRouter). You're offline or the server is unreachable.";
 
   async function healthCheck() {
     const res = await fetch("/api/health", { method: "GET", cache: "no-store" });
@@ -57,12 +57,12 @@
         else if (detail && typeof detail === "object" && detail.error) message = detail.error;
         else if (data && data.error) message = data.error;
         else if (res.status === 401) {
-          message = "The server API key was rejected. Check FREELLMAPI_API_KEY in .env.";
+          message = "The server API key was rejected. Check LLM_API_KEY in .env.";
         } else if (res.status === 429) {
           message = "Rate limit hit. Wait a moment and try again.";
         } else if (res.status === 503 || res.status === 504 || res.status === 502) {
           message =
-            "The backend could not complete the AI request (router down, timeout, or missing key). Check .env and that FreeLLMAPI is running.";
+            "The backend could not complete the AI request (provider down, timeout, or missing key). Check .env and your OpenRouter key.";
         }
       }
       const err = new Error(message);

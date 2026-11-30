@@ -1,4 +1,4 @@
-"""OpenAI SDK wrapper pointed at FreeLLMAPI (custom base_url)."""
+"""OpenAI SDK wrapper for an OpenAI-compatible provider (default: OpenRouter)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,15 @@ SYSTEM_PROMPT = (
 )
 
 # Placeholder values that mean "not configured yet"
-_PLACEHOLDER_KEYS = frozenset({"", "freellmapi-replace-me", "freellmapi-replace-with-your-real-local-key"})
+_PLACEHOLDER_KEYS = frozenset(
+    {
+        "",
+        "sk-or-replace-with-your-real-key",
+        "sk-apx-replace-with-your-real-key",
+        "freellmapi-replace-me",
+        "freellmapi-replace-with-your-real-local-key",
+    }
+)
 
 
 class LLMError(Exception):
@@ -41,20 +49,33 @@ class LLMError(Exception):
         self.category = category
 
 
+def _default_headers(settings: Settings) -> dict[str, str]:
+    """OpenRouter reads these; other OpenAI-compatible APIs usually ignore them."""
+    headers: dict[str, str] = {}
+    referer = (settings.openrouter_http_referer or "").strip()
+    title = (settings.openrouter_app_title or "").strip()
+    if referer:
+        headers["HTTP-Referer"] = referer
+    if title:
+        headers["X-Title"] = title
+    return headers
+
+
 def build_client(settings: Optional[Settings] = None) -> OpenAI:
     settings = settings or get_settings()
-    key = (settings.freellmapi_api_key or "").strip()
+    key = (settings.llm_api_key or "").strip()
     if key in _PLACEHOLDER_KEYS:
         raise LLMError(
             "AI is not configured yet. On the server, copy .env.example to .env "
-            "and set FREELLMAPI_API_KEY to your local FreeLLMAPI key.",
+            "and set LLM_API_KEY to your OpenRouter key from https://openrouter.ai/keys.",
             status_code=503,
             category="missing_config",
         )
     return OpenAI(
         api_key=key,
-        base_url=settings.freellmapi_base_url,
+        base_url=settings.llm_base_url,
         timeout=settings.llm_timeout_seconds,
+        default_headers=_default_headers(settings),
     )
 
 
@@ -69,7 +90,7 @@ def explain(
     Raises LLMError on failure. Never logs the API key or full user content.
     """
     settings = settings or get_settings()
-    model_requested = settings.freellmapi_model or "auto"
+    model_requested = settings.llm_model or "openrouter/free"
     client = client or build_client(settings)
 
     started = time.perf_counter()
@@ -86,37 +107,38 @@ def explain(
     except AuthenticationError as exc:
         _log_result("explain", started, "auth_error", model_requested)
         raise LLMError(
-            "FreeLLMAPI rejected the API key. Check FREELLMAPI_API_KEY in your server .env.",
+            "The LLM provider rejected the API key. Check LLM_API_KEY in your server .env "
+            "(OpenRouter: https://openrouter.ai/keys).",
             status_code=401,
             category="auth_error",
         ) from exc
     except RateLimitError as exc:
         _log_result("explain", started, "rate_limit", model_requested)
         raise LLMError(
-            "FreeLLMAPI says you hit a rate limit. Wait a moment and try again.",
+            "The LLM provider says you hit a rate limit. Wait a moment and try again.",
             status_code=429,
             category="rate_limit",
         ) from exc
     except APITimeoutError as exc:
         _log_result("explain", started, "timeout", model_requested)
         raise LLMError(
-            "The FreeLLMAPI router timed out. Is it running? Try again in a few seconds.",
+            "The LLM provider timed out. Check your network and try again in a few seconds.",
             status_code=504,
             category="timeout",
         ) from exc
     except APIConnectionError as exc:
         _log_result("explain", started, "router_unavailable", model_requested)
         raise LLMError(
-            "Could not reach the FreeLLMAPI router. Start it separately "
-            "(default address is in FREELLMAPI_BASE_URL), then try again.",
+            "Could not reach the LLM provider. Check your internet connection and that "
+            "LLM_BASE_URL is correct (OpenRouter default: https://openrouter.ai/api/v1).",
             status_code=503,
             category="router_unavailable",
         ) from exc
     except APIStatusError as exc:
         _log_result("explain", started, "upstream_error", model_requested)
         raise LLMError(
-            "FreeLLMAPI returned an error from the upstream provider. "
-            "Try a simpler question, or check the router logs.",
+            "The LLM provider returned an error. "
+            "Try a simpler question, check your OpenRouter credits, or pick another LLM_MODEL.",
             status_code=502,
             category="upstream_error",
         ) from exc
@@ -125,7 +147,7 @@ def explain(
     except Exception as exc:  # noqa: BLE001
         _log_result("explain", started, "unexpected", model_requested)
         raise LLMError(
-            "Something unexpected went wrong talking to FreeLLMAPI. Try again later.",
+            "Something unexpected went wrong talking to the LLM provider. Try again later.",
             status_code=502,
             category="unexpected",
         ) from exc
@@ -134,7 +156,7 @@ def explain(
     if not choice or not str(choice).strip():
         _log_result("explain", started, "empty_response", model_requested)
         raise LLMError(
-            "FreeLLMAPI returned an empty answer. Try rephrasing your question.",
+            "The LLM provider returned an empty answer. Try rephrasing your question.",
             status_code=502,
             category="empty_response",
         )

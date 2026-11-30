@@ -1,5 +1,14 @@
 # Changelog — API Learning Lab
 
+## 2026-11-30 — OpenRouter as default LLM provider
+
+- Replaced FreeLLMAPI defaults with **OpenRouter** (`https://openrouter.ai/api/v1`)
+- Env vars renamed to generic `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`
+- Default model: `openrouter/free`
+- Docs note APInex and local FreeLLMAPI as drop-in alternatives (same OpenAI-compatible pattern)
+- Service worker cache bumped to `all-shell-v3`
+- Mocked pytest suite updated; still never calls a real provider in CI/workspace
+
 ## 2026-10-22 — Initial ship (local handoff)
 
 - Personal PWA: Notes, Quiz, About, Explain with AI
@@ -12,4 +21,4 @@
 
 ### Known follow-up for NJ
 
-- Real FreeLLMAPI end-to-end test on Windows (documented in README)
+- Real OpenRouter end-to-end test on Windows (documented in README)

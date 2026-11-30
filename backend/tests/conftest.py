@@ -1,4 +1,4 @@
-"""Shared fixtures. FreeLLMAPI is always mocked — never hit localhost:3001."""
+"""Shared fixtures. The LLM provider is always mocked — never hit OpenRouter."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from app.main import app
 @pytest.fixture
 def settings_with_key(monkeypatch: pytest.MonkeyPatch) -> Settings:
     get_settings.cache_clear()
-    monkeypatch.setenv("FREELLMAPI_API_KEY", "test-key-not-real")
-    monkeypatch.setenv("FREELLMAPI_BASE_URL", "http://localhost:3001/v1")
-    monkeypatch.setenv("FREELLMAPI_MODEL", "auto")
+    monkeypatch.setenv("LLM_API_KEY", "test-key-not-real")
+    monkeypatch.setenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
+    monkeypatch.setenv("LLM_MODEL", "openrouter/free")
     get_settings.cache_clear()
     return get_settings()
 
@@ -22,10 +22,8 @@ def settings_with_key(monkeypatch: pytest.MonkeyPatch) -> Settings:
 @pytest.fixture
 def settings_missing_key(monkeypatch: pytest.MonkeyPatch) -> Settings:
     get_settings.cache_clear()
-    monkeypatch.setenv(
-        "FREELLMAPI_API_KEY", "freellmapi-replace-with-your-real-local-key"
-    )
-    monkeypatch.setenv("FREELLMAPI_BASE_URL", "http://localhost:3001/v1")
+    monkeypatch.setenv("LLM_API_KEY", "sk-or-replace-with-your-real-key")
+    monkeypatch.setenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
     get_settings.cache_clear()
     return get_settings()
 

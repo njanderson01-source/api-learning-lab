@@ -1,4 +1,4 @@
-"""Explain endpoint tests — FreeLLMAPI is mocked; never contact localhost:3001."""
+"""Explain endpoint tests — LLM provider is mocked; never contact OpenRouter."""
 
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -34,7 +34,7 @@ def test_explain_success(client, monkeypatch, settings_with_key):
     data = response.json()
     assert set(data.keys()) == {"answer", "model_requested"}
     assert "API endpoint" in data["answer"]
-    assert data["model_requested"] == "auto"
+    assert data["model_requested"] == "openrouter/free"
     fake_client.chat.completions.create.assert_called_once()
 
 
@@ -60,7 +60,7 @@ def test_explain_missing_key(client, monkeypatch, settings_missing_key):
     def fake_explain(question):
         raise LLMError(
             "AI is not configured yet. On the server, copy .env.example to .env "
-            "and set FREELLMAPI_API_KEY to your local FreeLLMAPI key.",
+            "and set LLM_API_KEY to your OpenRouter key from https://openrouter.ai/keys.",
             status_code=503,
             category="missing_config",
         )
@@ -74,7 +74,7 @@ def test_explain_missing_key(client, monkeypatch, settings_missing_key):
     assert response.status_code == 503
     detail = response.json()["detail"]
     error_text = detail.get("error") if isinstance(detail, dict) else str(detail)
-    assert "FREELLMAPI_API_KEY" in error_text or "configured" in error_text.lower()
+    assert "LLM_API_KEY" in error_text or "configured" in error_text.lower()
     # Never leak key material
     assert "test-key" not in error_text
     assert "sk-" not in error_text
@@ -83,8 +83,8 @@ def test_explain_missing_key(client, monkeypatch, settings_missing_key):
 def test_explain_connection_failure(client, monkeypatch, settings_with_key):
     def fake_explain(question):
         raise LLMError(
-            "Could not reach the FreeLLMAPI router. Start it separately "
-            "(default address is in FREELLMAPI_BASE_URL), then try again.",
+            "Could not reach the LLM provider. Check your internet connection and that "
+            "LLM_BASE_URL is correct (OpenRouter default: https://openrouter.ai/api/v1).",
             status_code=503,
             category="router_unavailable",
         )
@@ -98,7 +98,7 @@ def test_explain_connection_failure(client, monkeypatch, settings_with_key):
     assert response.status_code == 503
     detail = response.json()["detail"]
     error_text = detail.get("error") if isinstance(detail, dict) else str(detail)
-    assert "reach" in error_text.lower() or "router" in error_text.lower()
+    assert "reach" in error_text.lower() or "provider" in error_text.lower()
 
 
 def test_llm_build_client_rejects_placeholder_key(settings_missing_key):

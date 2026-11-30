@@ -4,9 +4,9 @@ Personal Progressive Web App for learning **Python** and **APIs**.
 
 - **Notes** — create, search, edit, delete study notes (saved in this browser).
 - **Quiz** — beginner multiple-choice with teaching feedback; scores remembered locally.
-- **Explain with AI** — optional tutor via your local FreeLLMAPI router (online only).
+- **Explain with AI** — optional tutor via **OpenRouter** (or any OpenAI-compatible API). Online only.
 
-Built for NJ: simple, clear, one path. No accounts, no cloud deploy, no paid services required for the app itself.
+Built for NJ: simple, clear, one path. No accounts, no cloud deploy required for the app itself.
 
 ## Offline vs online
 
@@ -17,7 +17,7 @@ Built for NJ: simple, clear, one path. No accounts, no cloud deploy, no paid ser
 | Notes CRUD | **Yes** — localStorage + cached shell | Yes |
 | Quiz | **Yes** — cached questions + local scores | Yes |
 | Cached frontend assets | **Yes** | Yes |
-| AI Explain | **No** | Needs **all** of: uvicorn backend + FreeLLMAPI running + valid `FREELLMAPI_API_KEY` in `.env` + provider/router connection |
+| AI Explain | **No** | Needs **all** of: uvicorn backend + internet + valid `LLM_API_KEY` in `.env` + provider reachable |
 
 If AI cannot run, the UI shows an honest error — never a fake answer.
 
@@ -27,16 +27,16 @@ If AI cannot run, the UI shows an honest error — never a fake answer.
 flowchart LR
   UI[Browser PWA<br/>vanilla HTML/CSS/JS] -->|/api/*| API[FastAPI + Uvicorn]
   UI -->|localStorage| LS[(Notes + quiz scores)]
-  API -->|OpenAI SDK<br/>custom base_url| LLM[FreeLLMAPI router<br/>localhost:3001]
+  API -->|OpenAI SDK<br/>custom base_url| LLM[OpenRouter<br/>openrouter.ai/api/v1]
   API -.->|serves| UI
 ```
 
 ASCII:
 
 ```
-  Frontend (PWA)  --->  FastAPI (this repo)  --->  FreeLLMAPI (you start separately)
+  Frontend (PWA)  --->  FastAPI (this repo)  --->  OpenRouter (cloud)
        |                      |
-       +-- localStorage       +-- .env has FREELLMAPI_API_KEY (never in the browser)
+       +-- localStorage       +-- .env has LLM_API_KEY (never in the browser)
 ```
 
 ## Setup on Windows (PowerShell)
@@ -79,28 +79,34 @@ notepad .env
 
 Set:
 
-- `FREELLMAPI_API_KEY` — your **local** FreeLLMAPI key (never commit this file)
-- `FREELLMAPI_BASE_URL` — default `http://localhost:3001/v1` is fine if that is where your router listens
-- `FREELLMAPI_MODEL` — default `auto`
+- `LLM_API_KEY` — your OpenRouter key from [openrouter.ai/keys](https://openrouter.ai/keys) (never commit this file)
+- `LLM_BASE_URL` — default `https://openrouter.ai/api/v1`
+- `LLM_MODEL` — default `openrouter/free` (routes to free models)
 
-### 5) Start FreeLLMAPI separately
-
-This project does **not** install FreeLLMAPI. Start your router the way you usually do so it listens where `FREELLMAPI_BASE_URL` points (often `http://localhost:3001`).
-
-### 6) Start API Learning Lab
+### 5) Start API Learning Lab
 
 ```powershell
 cd backend
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-### 7) Open the app
+### 6) Open the app
 
 In Chrome (or Edge): [http://127.0.0.1:8000](http://127.0.0.1:8000)
 
 One process serves the UI and the API.
 
-## Tests vs real FreeLLMAPI handoff
+## Other OpenAI-compatible providers
+
+The backend only needs three settings. To use something other than OpenRouter, change `.env`:
+
+| Provider | `LLM_BASE_URL` | Key style | Example `LLM_MODEL` |
+|----------|----------------|-----------|---------------------|
+| **OpenRouter** (default) | `https://openrouter.ai/api/v1` | `sk-or-…` | `openrouter/free` |
+| APInex | `https://api.apinex.bond/v1` | `sk-apx-…` | `free/glm-5.3-flash` |
+| Local FreeLLMAPI | `http://localhost:3001/v1` | local unified key | `auto` |
+
+## Tests vs real OpenRouter handoff
 
 There are **two different kinds of checks**. Do not mix them up.
 
@@ -113,21 +119,20 @@ cd path\to\api-learning-lab\backend
 pytest -q
 ```
 
-These tests verify request handling, validation, response shape, timeouts, and safe error messages. The FreeLLMAPI client is **always mocked**.
+These tests verify request handling, validation, response shape, timeouts, and safe error messages. The LLM client is **always mocked**.
 
-- Never contacts FreeLLMAPI / `localhost:3001`
+- Never contacts OpenRouter
 - Never needs your real API key
-- Never consumes provider credits or free-tier quota
+- Never consumes credits or free-tier quota
 
 ### 2) ONE real local E2E test (NJ only, after handoff on Windows)
 
-Automated tests cannot prove *your* router works. Run this yourself once:
+Automated tests cannot prove *your* OpenRouter account works. Run this yourself once:
 
-1. FreeLLMAPI is running on your Windows PC
-2. Your **private** key is only in local `.env` as `FREELLMAPI_API_KEY` (never commit it)
-3. uvicorn is serving this app
-4. In the app: open a note → type a simple question (or tap **Use this note**) → **Ask AI**
-5. Confirm an `answer` appears (or use PowerShell below)
+1. Your **private** key is only in local `.env` as `LLM_API_KEY` (never commit it)
+2. uvicorn is serving this app
+3. In the app: open a note → type a simple question (or tap **Use this note**) → **Ask AI**
+4. Confirm an `answer` appears (or use PowerShell below)
 
 PowerShell equivalent:
 
@@ -143,16 +148,15 @@ You should see JSON with `answer` and `model_requested`. Notes and quiz still wo
 
 | Symptom | Likely cause | What to do |
 |---------|--------------|------------|
-| Message about AI not configured / set `FREELLMAPI_API_KEY` | Missing `.env` or still using the placeholder | `Copy-Item .env.example .env` at the **project root**, then put your real local key in `FREELLMAPI_API_KEY` |
-| API key rejected (401-style message) | Invalid key | Re-copy the key from FreeLLMAPI; no quotes/spaces; restart uvicorn |
-| Could not reach the FreeLLMAPI router | FreeLLMAPI not running | Start the router first; confirm it is listening |
-| Reach/router errors after router is up | Wrong `FREELLMAPI_BASE_URL` | Must match your router (default `http://localhost:3001/v1` includes `/v1`) |
-| Upstream / empty / provider error | No provider keys configured inside FreeLLMAPI, or provider outage | Configure providers in FreeLLMAPI itself; try a simpler question |
-| Timed out | Slow or stuck router/provider | Wait and retry; check router logs; keep questions short |
-| Rate limit / free-tier message | Quota or rate limit | Wait and retry; switch model/provider in FreeLLMAPI if you have a fallback |
+| Message about AI not configured / set `LLM_API_KEY` | Missing `.env` or still using the placeholder | `Copy-Item .env.example .env` at the **project root**, then put your real OpenRouter key in `LLM_API_KEY` |
+| API key rejected (401-style message) | Invalid key | Re-copy the key from [openrouter.ai/keys](https://openrouter.ai/keys); no quotes/spaces; restart uvicorn |
+| Could not reach the LLM provider | No internet / wrong `LLM_BASE_URL` | Check Wi‑Fi; confirm URL includes `/api/v1` for OpenRouter |
+| Upstream / empty / provider error | Model outage, credits, or bad model id | Try again; check OpenRouter dashboard; try another `LLM_MODEL` |
+| Timed out | Slow model or network | Wait and retry; keep questions short |
+| Rate limit / free-tier message | Quota or rate limit | Wait and retry; switch model if you have a paid option |
 | Browser says offline / server unreachable | uvicorn not running or wrong URL | Start uvicorn; open exactly `http://127.0.0.1:8000` |
 
-The API never returns your key in error messages. Notes/quiz do not need FreeLLMAPI.
+The API never returns your key in error messages. Notes/quiz do not need OpenRouter.
 
 ## Offline verification checklist
 
@@ -160,12 +164,12 @@ Do this once after the app has loaded successfully with the backend running:
 
 1. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) while online.
 2. Chrome DevTools → **Application** → **Service Workers** — confirm a worker is registered for this origin.
-3. Application → **Cache Storage** — confirm a cache named like `all-shell-v1` exists.
+3. Application → **Cache Storage** — confirm a cache named like `all-shell-v3` exists.
 4. DevTools → **Network** → check **Offline** (or disable network).
 5. Reload the page.
 6. **Notes:** open a starter note, edit, Save, search/filter — should work.
 7. **Quiz:** start quiz, answer one question, see educational feedback — should work.
-8. **AI:** open a note → Ask AI → you must see a clear message that AI needs the backend + FreeLLMAPI router (not a fake answer).
+8. **AI:** open a note → Ask AI → you must see a clear message that AI needs the backend + LLM provider (not a fake answer).
 9. Uncheck Offline / reconnect — health status in the header should recover when uvicorn is still running.
 
 ### Android Chrome install steps
@@ -197,18 +201,18 @@ Request:
 Success:
 
 ```json
-{"answer":"…","model_requested":"auto"}
+{"answer":"…","model_requested":"openrouter/free"}
 ```
 
 Validation errors (missing / blank / too long) → **422** with FastAPI detail.  
-Config / router / timeout / rate limit / upstream → beginner-friendly JSON errors. The API key is never returned.
+Config / provider / timeout / rate limit / upstream → beginner-friendly JSON errors. The API key is never returned.
 
 ## Limitations
 
 - Local-only personal use; not a multi-user product.
 - API key secrecy depends on keeping `.env` off git and off the frontend.
 - No accounts, no sync across devices.
-- AI quality depends entirely on your FreeLLMAPI setup.
+- AI quality depends on your OpenRouter (or other provider) setup and network.
 - Clearing browser site data deletes notes and quiz progress.
 
 ## Project layout

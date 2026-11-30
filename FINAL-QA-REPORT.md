@@ -2,7 +2,9 @@
 
 **Project path:** `/workspace/api-learning-lab`  
 **Date:** 2026-10-22 (America/Chicago)  
-**Status:** Ship-ready for personal local use (mocked tests green; real FreeLLMAPI E2E deferred to NJ on Windows)
+**Status:** Ship-ready for personal local use (mocked tests green; real provider E2E deferred to NJ on Windows)
+
+> **2026-11-30 update:** Default LLM provider is now **OpenRouter** via generic `LLM_*` env vars (was FreeLLMAPI). Historical sections below still describe the Oct 2026 FreeLLMAPI ship; treat OpenRouter + `LLM_API_KEY` as current.
 
 ---
 

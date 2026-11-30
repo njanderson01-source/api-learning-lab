@@ -26,7 +26,7 @@
     try {
       const data = await ALLApi.healthCheck();
       if (data && data.status === "ok") {
-        setConnectionStatus("online", "Backend online — AI explain available if FreeLLMAPI is running.");
+        setConnectionStatus("online", "Backend online — AI explain available if LLM_API_KEY is set.");
       } else {
         setConnectionStatus("offline", "Backend responded unexpectedly.");
       }
