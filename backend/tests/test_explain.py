@@ -1,4 +1,4 @@
-"""Explain endpoint tests — FreeLLMAPI is mocked; never contact localhost:3001."""
+"""Explain endpoint tests — the LLM client is mocked; never call a real provider."""
 
 from types import SimpleNamespace
 from unittest.mock import MagicMock

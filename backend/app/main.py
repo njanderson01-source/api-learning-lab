@@ -24,7 +24,7 @@ FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
 app = FastAPI(
     title="API Learning Lab",
-    description="Personal learning PWA: notes, quiz, and AI explanations via FreeLLMAPI.",
+    description="Personal learning PWA: notes, quiz, and AI explanations via FreeLLMAPI, OpenRouter, or NanoGPT.",
     version="1.0.0",
 )
 

@@ -5,9 +5,9 @@ Short teaching notes on **why** this app is shaped the way it is.
 ## Big picture
 
 ```
-Browser (PWA)  →  FastAPI (this repo)  →  FreeLLMAPI router (you run separately)
+Browser (PWA)  →  FastAPI (this repo)  →  FreeLLMAPI, OpenRouter, or NanoGPT
      │                    │
-     │                    └─ reads FREELLMAPI_API_KEY from server .env
+     │                    └─ reads the matching provider key from server .env
      └─ localStorage for notes + quiz (no accounts)
 ```
 
@@ -28,32 +28,34 @@ One `uvicorn` process serves **both** the static frontend and the JSON API. That
 
 ## Why a Python backend proxy for AI?
 
-The FreeLLMAPI key must **never** live in browser JavaScript. Anyone can open DevTools and read it.
+The provider API key must **never** live in browser JavaScript. Anyone can open DevTools and read it.
 
 Flow:
 
 1. UI sends `{ "question": "…" }` to `POST /api/explain`.
-2. FastAPI loads `FREELLMAPI_API_KEY` from `.env` on the server.
-3. Backend calls FreeLLMAPI with the official OpenAI Python SDK (`base_url` from env).
-4. UI receives `{ "answer": "…", "model_requested": "auto" }`.
+2. FastAPI reads `LLM_PROVIDER` and the matching key from `.env` on the server.
+3. Backend calls that provider with the official OpenAI Python SDK (`base_url` from env).
+4. UI receives `{ "answer": "…", "model_requested": "…" }`.
 
-If the router is down or the key is missing, the API returns a **beginner-friendly** error. The UI shows that message honestly — no fake AI.
+Default provider is **FreeLLMAPI** at `http://localhost:3001/v1`, so local testing still works. Set `LLM_PROVIDER=openrouter` or `LLM_PROVIDER=nanogpt` to use a cloud provider. NanoGPT defaults to `https://api.nano-gpt.com/api/v1` and `z-ai/glm-5.3`.
 
-## Why mock FreeLLMAPI in tests?
+If the provider is down or the key is missing, the API returns a **beginner-friendly** error. The UI shows that message honestly — no fake AI.
 
-Automated tests must not depend on NJ’s machine having a router on port 3001. Mocks make CI and local `pytest` deterministic. They also avoid accidental key use or network calls from this workspace.
+## Why mock the LLM in tests?
 
-**One real check remains for NJ after handoff** (see README): with FreeLLMAPI running and a real key in `.env`, call `POST /api/explain` once from PowerShell.
+Automated tests must not depend on NJ’s machine having a router on port 3001, or on a cloud account. Mocks make CI and local `pytest` deterministic. They also avoid accidental key use or network calls from this workspace.
+
+**One real check remains for NJ after handoff** (see README): with the chosen provider configured and a real key in `.env`, call `POST /api/explain` once from PowerShell.
 
 ## Cache strategy (service worker)
 
 | Resource | Strategy | Why |
 |----------|----------|-----|
-| HTML, CSS, JS, icons, starter JSON | Cache-first (`all-shell-v1`) | Notes + quiz work offline |
+| HTML, CSS, JS, icons, starter JSON | Cache-first (`all-shell-v3`) | Notes + quiz work offline |
 | `/api/*` | Network only | Never treat a stale AI answer as success |
 | Activate | Delete old cache names | Version bump = clean update |
 
-Offline AI message is intentional: explanations need the backend **and** the router.
+Offline AI message is intentional: explanations need the backend **and** the chosen provider.
 
 ## Explicit Save (not autosave)
 

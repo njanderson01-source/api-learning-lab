@@ -1,4 +1,4 @@
-"""AI explain endpoint — proxies to FreeLLMAPI via the OpenAI SDK."""
+"""AI explain endpoint — proxies to the configured LLM provider via the OpenAI SDK."""
 
 import logging
 

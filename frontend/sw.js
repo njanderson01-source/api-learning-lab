@@ -2,7 +2,7 @@
  * Cache-first for app shell + data JSON.
  * Network-only for /api/* (AI + health).
  */
-const CACHE_NAME = "all-shell-v2";
+const CACHE_NAME = "all-shell-v3";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -58,7 +58,7 @@ self.addEventListener("fetch", function (event) {
         return new Response(
           JSON.stringify({
             error:
-              "AI explanations need the backend and your FreeLLMAPI router. You're offline or the server is unreachable.",
+              "AI explanations need the backend and a configured AI provider. You're offline or the server is unreachable.",
           }),
           { status: 503, headers: { "Content-Type": "application/json" } }
         );
