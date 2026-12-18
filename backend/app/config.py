@@ -43,6 +43,21 @@ class ResolvedLLM(NamedTuple):
     base_url_env_name: str
     model_env_name: str
 
+    def __repr__(self) -> str:
+        # Never print the raw key if this object is logged or shown in a traceback.
+        masked = "***" if self.api_key else ""
+        return (
+            "ResolvedLLM("
+            f"provider={self.provider!r}, "
+            f"display_name={self.display_name!r}, "
+            f"base_url={self.base_url!r}, "
+            f"api_key={masked!r}, "
+            f"model={self.model!r}, "
+            f"key_env_name={self.key_env_name!r}, "
+            f"base_url_env_name={self.base_url_env_name!r}, "
+            f"model_env_name={self.model_env_name!r})"
+        )
+
 
 class Settings(BaseSettings):
     """Runtime config. Secrets stay on the server — never in the browser."""
@@ -84,7 +99,10 @@ class Settings(BaseSettings):
 
 def normalize_provider(raw: str) -> str:
     """Return a canonical provider name, or the cleaned unknown value."""
-    key = (raw or "freellmapi").strip().lower().replace(" ", "")
+    # Empty and whitespace-only values both mean "use the local default".
+    key = (raw or "").strip().lower().replace(" ", "")
+    if not key:
+        return "freellmapi"
     return _PROVIDER_ALIASES.get(key, key)
 
 

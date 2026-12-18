@@ -30,6 +30,20 @@ def test_default_provider_keeps_local_freellmapi(monkeypatch: pytest.MonkeyPatch
     assert active.base_url == "http://localhost:3001/v1"
     assert active.model == "auto"
     assert active.key_env_name == "FREELLMAPI_API_KEY"
+    assert "test-key-not-real" not in repr(active)
+    assert "api_key='***'" in repr(active)
+
+
+def test_blank_provider_falls_back_to_freellmapi(monkeypatch: pytest.MonkeyPatch):
+    for blank in ("", "   ", "\t"):
+        settings = _settings(
+            monkeypatch,
+            LLM_PROVIDER=blank,
+            FREELLMAPI_API_KEY="test-key-not-real",
+        )
+        active = resolve_llm(settings)
+        assert active.provider == "freellmapi"
+        assert active.base_url == "http://localhost:3001/v1"
 
 
 def test_nanogpt_defaults(monkeypatch: pytest.MonkeyPatch):
@@ -89,7 +103,7 @@ def test_nanogpt_placeholder_key_names_env_var(monkeypatch: pytest.MonkeyPatch):
         build_client(settings)
     assert exc_info.value.status_code == 503
     assert "NANOGPT_API_KEY" in exc_info.value.message
-    assert "test-nanogpt" not in exc_info.value.message
+    assert "nanogpt-replace-with-your-real-key" not in exc_info.value.message
 
 
 def test_nanogpt_explain_uses_selected_model(settings_nanogpt):

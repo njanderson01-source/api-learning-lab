@@ -9,6 +9,14 @@ from app.config import Settings, get_settings
 from app.main import app
 
 
+@pytest.fixture(autouse=True)
+def _clear_settings_cache():
+    """Drop cached Settings before and after every test."""
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 @pytest.fixture
 def settings_with_key(monkeypatch: pytest.MonkeyPatch) -> Settings:
     get_settings.cache_clear()
