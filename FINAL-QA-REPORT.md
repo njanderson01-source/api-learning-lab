@@ -4,6 +4,8 @@
 **Date:** 2026-10-22 (America/Chicago)  
 **Status:** Ship-ready for personal local use (mocked tests green; real FreeLLMAPI E2E deferred to NJ on Windows)
 
+> **2026-12-18 update:** AI now supports three providers via `LLM_PROVIDER`: FreeLLMAPI (default, `http://localhost:3001/v1`), OpenRouter, and NanoGPT (`NANOGPT_API_KEY`, default model `z-ai/glm-5.3`). Historical sections below still describe the Oct 2026 FreeLLMAPI ship.
+
 ---
 
 ## 1. What works

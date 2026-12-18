@@ -1,5 +1,15 @@
 # Changelog — API Learning Lab
 
+## 2026-12-18 — FreeLLMAPI, OpenRouter, and NanoGPT provider options
+
+- `LLM_PROVIDER` chooses `freellmapi` (default), `openrouter`, or `nanogpt`
+- FreeLLMAPI defaults stay `http://localhost:3001/v1` so local testing still works
+- NanoGPT defaults: `https://api.nano-gpt.com/api/v1`, key `NANOGPT_API_KEY`, model `z-ai/glm-5.3`
+- Switch NanoGPT models with `NANOGPT_MODEL=deepseek/deepseek-v4.1-flash`
+- README explains how to set a NanoGPT key to **Subscription only**
+- Service worker cache bumped to `all-shell-v3`
+- Mocked pytest suite covers provider selection; still never calls a real provider
+
 ## 2026-10-22 — Initial ship (local handoff)
 
 - Personal PWA: Notes, Quiz, About, Explain with AI
