@@ -1,4 +1,9 @@
+# Secrets and local env
 .env
+.env.*
+!.env.example
+
+# Python
 .venv/
 venv/
 __pycache__/
@@ -9,22 +14,20 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
+.coverage
+htmlcov/
+
+# Build output
 dist/
 build/
+node_modules/
+.next/
+out/
+.vercel/
+
+# OS / editor
 .DS_Store
 Thumbs.db
 *.log
 .idea/
 .vscode/
-
-# standard exclusions
-node_modules
-dist
-build
-.next
-out
-.vercel
-.env*
-!.env.example
-__pycache__
-.venv
